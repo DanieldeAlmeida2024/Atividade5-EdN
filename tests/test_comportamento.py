@@ -1,5 +1,6 @@
 """Testes de regressão dos quatro exercícios da Atividade 05."""
 import datetime
+import os
 import subprocess
 import sys
 import importlib.util
@@ -36,11 +37,14 @@ class RegressoesTestes(unittest.TestCase):
             gorjeta.calcular_gorjeta(1e308, 1e308)
 
     def test_fim_de_entrada_sem_traceback_nos_quatro_clis(self):
+        ambiente = {**os.environ, "PYTHONIOENCODING": "utf-8"}
         for script in ("1/gorjeta.py", "2/palindromo.py", "3/desconto.py",
                        "4/idade_em_dias.py"):
             with self.subTest(script=script):
-                p = subprocess.run([sys.executable, str(ROOT / script)],
-                                   input="", capture_output=True, text=True, timeout=10)
+                p = subprocess.run(
+                    [sys.executable, str(ROOT / script)],
+                    input="", capture_output=True, encoding="utf-8", env=ambiente, timeout=10,
+                )
                 self.assertEqual(0, p.returncode, p.stderr)
                 self.assertIn("Entrada", p.stdout)
                 self.assertNotIn("Traceback", p.stderr)
